@@ -1,0 +1,9 @@
+.motionSplitReveal {
+    visibility: hidden;
+  }
+  
+  .split-word {
+    will-change: transform, opacity;
+    display: inline-block;
+  }
+  

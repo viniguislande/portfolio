@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# If /sitemap.xml exists, crawlers will pick it up here.
+Sitemap: /sitemap.xml
+

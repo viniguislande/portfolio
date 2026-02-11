@@ -1,0 +1,106 @@
+.radialLoader {
+  width: 100vw;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--radialLoader-bg, #0b0b0b);
+  overflow: hidden;
+  font-family: inherit;
+  position: relative;
+  /* Defaults (can be overridden via inline CSS vars when props are provided). */
+  --radialLoader-serviceFontSizeRem: 1.25rem;
+  --radialLoader-counterFontSizeRem: 1.25rem;
+
+  opacity: 1;
+  transition: opacity var(--radialLoader-fadeMs, 550ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.radialLoader__counterWrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 1;
+  transition: opacity var(--radialLoader-ringFadeMs, 750ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.radialLoader.is-outro .radialLoader__counterWrap {
+  opacity: 0;
+}
+
+.radialLoader.is-exiting {
+  opacity: 0;
+}
+
+.radialLoader__svg {
+  width: min(85vmin, calc(var(--radialLoader-sizePx, 1400) * 1px));
+  height: min(85vmin, calc(var(--radialLoader-sizePx, 1400) * 1px));
+  display: block;
+  z-index: 1;
+}
+
+.radialLoader__svg path {
+  fill: none;
+}
+
+.radialLoader__text {
+  fill: var(--radialLoader-textColor, #fff);
+  font-size: var(
+    --radialLoader-serviceFontSizeRem,
+    calc(var(--radialLoader-serviceFontSizePx, var(--radialLoader-fontSizePx, 44)) * 1px)
+  );
+  font-weight: var(--radialLoader-fontWeight, 500);
+  letter-spacing: calc(var(--radialLoader-letterSpacingEm, 0.08) * 1em);
+  text-transform: uppercase;
+
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: var(--radialLoader-enterFadeMs, 750ms);
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--enterDelayMs, 0ms);
+}
+
+.radialLoader.is-entered .radialLoader__text {
+  opacity: 1;
+}
+
+.radialLoader.is-outro .radialLoader__text {
+  opacity: 0;
+  transition-duration: var(--radialLoader-ringFadeMs, 750ms);
+  transition-delay: var(--outroDelayMs, 0ms);
+}
+
+.radialLoader__counter {
+  color: var(--radialLoader-textColor, #fff);
+  font-size: var(--radialLoader-counterFontSizeRem, calc(var(--radialLoader-counterFontSizePx, 84) * 1px));
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+  .radialLoader {
+    /* Allow true centering even if the SVG intentionally overflows. */
+    place-items: unsafe center;
+  }
+
+  .radialLoader__svg {
+    /* Let the loader bleed off-screen a bit to keep SVG-scaled text readable. */
+    width: min(120vmin, calc(var(--radialLoader-sizePx, 1400) * 1px));
+    height: min(120vmin, calc(var(--radialLoader-sizePx, 1400) * 1px));
+    /* Safari can anchor oversized grid items at start; absolute centering is deterministic. */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    justify-self: auto;
+    align-self: auto;
+  }
+
+  .radialLoader {
+    /* Service text lives inside the SVG (scaled by viewBox), so it needs a larger base size on mobile. */
+    --radialLoader-serviceFontSizeRem: 1.8rem;
+  }
+}
