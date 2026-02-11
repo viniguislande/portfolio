@@ -16,17 +16,22 @@ if (!token) {
 
 const version = process.env.MOTION_PLUS_VERSION || '2.4.0'
 const motionPlusUrl = `https://api.motion.dev/registry?package=motion-plus&version=${encodeURIComponent(version)}&token=${encodeURIComponent(token)}`
-const motionPlusDomUrl = `https://api.motion.dev/registry?package=motion-plus-dom&version=${encodeURIComponent(version)}&token=${encodeURIComponent(token)}`
 
 log(`Installing motion-plus@${version} from private registry...`)
 execSync(`npm install "${motionPlusUrl}" --no-save --no-package-lock`, { stdio: 'inherit' })
 
 // Best-effort: some code imports `motion-plus-dom` directly.
+// Prefer installing from npm (no token in logs; avoids registry version mismatches).
 try {
-  log(`Installing motion-plus-dom@${version} from private registry...`)
-  execSync(`npm install "${motionPlusDomUrl}" --no-save --no-package-lock`, { stdio: 'inherit' })
+  log(`Installing motion-plus-dom@${version} from npm...`)
+  execSync(`npm install "motion-plus-dom@${version}" --no-save --no-package-lock`, { stdio: 'inherit' })
 } catch {
-  log('motion-plus-dom install failed (optional). Falling back to local shim when not available.')
+  try {
+    log(`motion-plus-dom@${version} not found. Installing motion-plus-dom@latest from npm...`)
+    execSync(`npm install "motion-plus-dom@latest" --no-save --no-package-lock`, { stdio: 'inherit' })
+  } catch {
+    log('motion-plus-dom install failed (optional). Falling back to local shim when not available.')
+  }
 }
 log('Done.')
 
