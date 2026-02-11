@@ -22,10 +22,8 @@ function Hero() {
   return (
     <section
       id="index"
-      className="relative"
+      className="relative heroViewport"
       style={{
-        height: '100dvh',
-        minHeight: '100dvh',
         overflow: 'hidden',
         paddingBottom: '1.5rem',
         ...heroVars

@@ -684,3 +684,19 @@ html {
   }
 }
 
+/* ================================
+   Hero: stable mobile viewport
+   Use svh to avoid URL-bar jumps
+================================ */
+.heroViewport {
+  height: 100vh;
+  min-height: 100vh;
+}
+
+@supports (height: 100svh) {
+  .heroViewport {
+    height: 100svh;
+    min-height: 100svh;
+  }
+}
+

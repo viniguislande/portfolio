@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -111,7 +112,15 @@ function Projects() {
   }, [])
 
   // ---------- helpers ----------
-  const getScrollY = () => scrollRef.current ?? window.scrollY ?? 0
+  const getScrollY = useCallback(() => {
+    const native = window.scrollY ?? 0
+    const lenis = lenisRef.current
+    if (!lenis) return native
+
+    const lenisScroll = scrollRef.current ?? 0
+    // If Lenis isn't ready / out of sync, prefer native scrollY (fixes mobile init).
+    return Math.abs(native - lenisScroll) > 2 ? native : lenisScroll
+  }, [lenisRef, scrollRef])
 
   const indexFromPageY = (pageY: number) => {
     const bands = bandsRef.current
@@ -187,6 +196,28 @@ function Projects() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMobile])
 
+  // ✅ Mobile init robustness: re-measure slot when it gets a real width (e.g. after images/fonts/layout settle)
+  useEffect(() => {
+    const el = (isMobile ? thumbSlotMobileRef.current : thumbSlotDesktopRef.current) ?? null
+    if (!el) return
+
+    let rafId = 0
+    const ro = new ResizeObserver(() => {
+      if (rafId) cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(() => measureThumbSlot())
+    })
+    ro.observe(el)
+
+    // One extra measure on next frame (covers first mount)
+    rafId = requestAnimationFrame(() => measureThumbSlot())
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      ro.disconnect()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isMobile])
+
   // Fixed container height (max of all thumbs at slot width)
   useEffect(() => {
     if (!thumbX?.width) return
@@ -258,9 +289,22 @@ function Projects() {
       })
 
       bandsRef.current = bands
+
+      // ✅ Mobile: initialize active index as soon as bands exist
+      if (isMobile) {
+        const pageY = getScrollY() + window.innerHeight / 2
+        const nextIndex = indexFromPageY(pageY)
+        setDisplayedProjectIndex((prev) => (prev === nextIndex ? prev : nextIndex))
+      }
     }
 
     buildBands()
+    // Run once more after first paint; helps when refs/layout settle slightly later on mobile.
+    let raf1 = 0
+    let raf2 = 0
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => buildBands())
+    })
 
     const ro = new ResizeObserver(() => requestAnimationFrame(() => buildBands()))
     ro.observe(container)
@@ -274,6 +318,8 @@ function Projects() {
     window.addEventListener('load', fontRebuild)
 
     return () => {
+      cancelAnimationFrame(raf1)
+      cancelAnimationFrame(raf2)
       ro.disconnect()
       window.removeEventListener('resize', onResize)
       window.removeEventListener('load', fontRebuild)
@@ -382,28 +428,34 @@ function Projects() {
     }
   }, [isMobile])
 
-  // Mobile: center-of-viewport -> band lookup
+  // Mobile: center-of-viewport -> band lookup (do NOT depend on Lenis being ready)
   useEffect(() => {
     if (!isMobile) return
-    const lenis = lenisRef.current
-    if (!lenis) return
 
-    const handleScroll = () => {
+    let rafId: number | null = null
+    const recompute = () => {
       const pageY = getScrollY() + window.innerHeight / 2
       const nextIndex = indexFromPageY(pageY)
       setDisplayedProjectIndex((prev) => (prev === nextIndex ? prev : nextIndex))
     }
 
-    handleScroll()
-    const unsub = lenis.on('scroll', handleScroll)
-    const onResize = () => handleScroll()
-    window.addEventListener('resize', onResize)
-    return () => {
-      if (typeof unsub === 'function') unsub()
-      window.removeEventListener('resize', onResize)
+    const onScroll = () => {
+      if (rafId != null) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null
+        recompute()
+      })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMobile, lenisRef])
+
+    recompute()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (rafId != null) cancelAnimationFrame(rafId)
+    }
+  }, [getScrollY, isMobile])
 
   return (
     <section
