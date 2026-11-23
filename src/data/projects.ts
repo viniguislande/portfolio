@@ -9,6 +9,8 @@ import grazeThumbnail from '../../assets/graze/Thumbnail.webp'
 import agapeThumbnail from '../../assets/agape/Thumbnail.webp'
 import inovaSaoThumbnail from '../../assets/inova-sao/Thumbnail.webp'
 import kahveThumbnail from '../../assets/kahve/Thumbnail.webp'
+import crunchedThumbnail from '../../assets/crunched/Thumbnail.webp'
+import normThumbnail from '../../assets/norm/Thumbnail.webp'
 
 export interface Project {
   name: string
@@ -16,9 +18,26 @@ export interface Project {
   category: 'Full project' | 'Website'
   year: number
   thumbnailPath: string // Será uma string do import do Vite
+  url?: string // Site ao vivo (só projetos reais; concepts ficam sem)
 }
 
 export const projects: Project[] = [
+  {
+    name: 'Norm Ai',
+    slug: 'norm',
+    category: 'Website',
+    year: 2026,
+    thumbnailPath: normThumbnail,
+    url: 'https://www.norm.ai/'
+  },
+  {
+    name: 'Crunched',
+    slug: 'crunched',
+    category: 'Website',
+    year: 2026,
+    thumbnailPath: crunchedThumbnail,
+    url: 'https://www.usecrunched.com/'
+  },
   {
     name: 'Plenty Fish',
     slug: 'plenty_fish',
@@ -66,21 +85,24 @@ export const projects: Project[] = [
     slug: 'graze',
     category: 'Website',
     year: 2025,
-    thumbnailPath: grazeThumbnail
+    thumbnailPath: grazeThumbnail,
+    url: 'https://grazecheese.com/'
   },
   {
     name: 'Agape',
     slug: 'agape',
     category: 'Website',
     year: 2024,
-    thumbnailPath: agapeThumbnail
+    thumbnailPath: agapeThumbnail,
+    url: 'https://www.agapeny.com/'
   },
   {
     name: 'Inova.São',
     slug: 'inova-sao',
     category: 'Website',
     year: 2024,
-    thumbnailPath: inovaSaoThumbnail
+    thumbnailPath: inovaSaoThumbnail,
+    url: 'https://www.inovasao.com.br/'
   },
   {
     name: 'Kahve',

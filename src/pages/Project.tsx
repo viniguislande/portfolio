@@ -234,6 +234,25 @@ export default function Project() {
               </TransitionLink>
             </CenterUnderline>
           </div>
+          {project.url && (
+            <div className="project-header-live">
+              <CenterUnderline>
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    ...headerTextStyle,
+                    color: '#000000',
+                    textDecoration: 'none',
+                    whiteSpace: 'nowrap'
+                  }}
+                >
+                  See live website ↗
+                </a>
+              </CenterUnderline>
+            </div>
+          )}
           <div
             className="col-4 col-start-7 project-header-title flex items-center justify-center"
             style={{ gridColumn: '7 / 11' }}

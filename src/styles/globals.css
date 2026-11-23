@@ -283,6 +283,35 @@ html {
     cursor: default;
   }
 
+  /* Project page: link "See live website" alinhado à coluna 3 da galeria (foto 02, 08, 14…).
+     Posição absoluta porque o título (min-width 34rem) distorce as colunas do grid do header. */
+  .project-header-nav {
+    position: relative;
+    --grid-12-pad: 4rem;
+  }
+  @media (min-width: 100rem) {
+    .project-header-nav {
+      --grid-12-pad: 3rem;
+    }
+  }
+  .project-header-live {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    left: calc(
+      var(--grid-12-pad) +
+        2 * ((100% - 2 * var(--grid-12-pad) - 11 * var(--grid-12-gap)) / 12 + var(--grid-12-gap))
+    );
+  }
+  /* Abaixo de 1280px o título do header ocupa essa área: esconde o link para não sobrepor */
+  @media (max-width: 1279px) {
+    .project-header-live {
+      display: none;
+    }
+  }
+
   /* Project page: espaço para o header fixo */
   .project-page-wrapper {
     padding-top: 3.5rem;
@@ -320,7 +349,8 @@ html {
       flex: 0 0 auto;
       white-space: nowrap; /* 1) nunca quebrar o "← Index" */
     }
-    .project-header-nav .project-header-cta {
+    .project-header-nav .project-header-cta,
+    .project-header-nav .project-header-live {
       display: none;
     }
     .project-header-nav .project-header-title {
